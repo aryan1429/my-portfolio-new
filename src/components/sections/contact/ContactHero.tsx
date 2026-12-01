@@ -3,14 +3,19 @@
 import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { HudFrame, KineticText, Marquee, ScrambleText } from "@/components/motion";
+import QuickLinks from "@/components/layout/QuickLinks";
 import { profile } from "@/data/portfolio";
 import { ease, usePrefersReducedMotion } from "@/lib/motion";
+import { parseAvailability } from "@/lib/site";
 import { useIntroReady } from "@/lib/transition";
+
+const availability = parseAvailability(profile.availability);
 
 /**
  * Contact hero over the calm hub scene: a two-line kinetic headline that splits the dual identity
- * ("Let's build." in indigo, "Let's cut." in crimson) around an edit-point marker, the availability line,
- * and a roles ticker. The middle of the viewport stays open so the hub core reads behind the type.
+ * ("Let's build." in indigo, "Let's cut." in crimson) around an edit-point marker, availability
+ * ("Open to …", from profile.availability) beside direct links (email, LinkedIn, GitHub, Résumé — all above
+ * the fold), and a roles ticker. The middle of the viewport stays open so the hub core reads behind the type.
  */
 export default function ContactHero() {
   const ready = useIntroReady();
@@ -31,7 +36,7 @@ export default function ContactHero() {
         <HudFrame rec recLabel="Open channel" label="CH.04 — Contact" timecode fps={24} inset={20} size={22} />
       </div>
 
-      <div className="container-x relative flex flex-1 flex-col pb-10 pt-[calc(var(--nav-height)+2.5rem)] md:pb-16 md:pt-[calc(var(--nav-height)+4rem)]">
+      <div className="container-x relative flex flex-1 flex-col pb-10 pt-[calc(var(--nav-height)+2.5rem)] md:pb-16 md:pt-[calc(var(--nav-height)+3rem)]">
         {/* Slate row */}
         <motion.div {...fadeUp(0.1)} className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 md:px-8">
           <p className="eyebrow">
@@ -63,7 +68,7 @@ export default function ContactHero() {
         {/* Headline */}
         <h1
           id="contact-title"
-          className="font-display text-[clamp(2.25rem,10.5vw,10rem)] font-bold [text-shadow:0_0_28px_rgb(7_7_10/0.95),0_0_8px_rgb(7_7_10/0.9)] uppercase leading-[0.86] tracking-[-0.045em] md:px-8"
+          className="font-display text-[clamp(2.25rem,9.5vw,9rem)] font-bold [text-shadow:0_0_28px_rgb(7_7_10/0.95),0_0_8px_rgb(7_7_10/0.9)] uppercase leading-[0.86] tracking-[-0.045em] md:px-8"
         >
           <KineticText as="span" text="Let's build." className="block text-tech" delay={0.15} />
           <span aria-hidden="true" className="relative my-[0.06em] flex items-center gap-3 md:gap-5">
@@ -83,37 +88,47 @@ export default function ContactHero() {
           <KineticText as="span" text="Let's cut." className="block text-edit sm:pl-[1.1em]" delay={0.4} />
         </h1>
 
-        {/* Availability + cue */}
-        <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-12 md:items-end md:px-8">
-          {profile.availability && (
-            <motion.p
-              {...fadeUp(0.9)}
-              className="flex max-w-xl items-start gap-3 text-base leading-relaxed text-paper/80 md:col-span-7 md:text-lg"
-            >
-              <span className="relative mt-[0.55em] flex size-2 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none" />
-                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
-              </span>
-              <span>{profile.availability}</span>
-            </motion.p>
+        {/*
+          Availability + direct links. Plain markup with a CSS entrance (not gated on hydration or the intro),
+          so email / LinkedIn / GitHub / Résumé are on screen above the fold even before JS runs.
+        */}
+        <div className="mt-8 grid gap-8 animate-rise-in md:mt-12 md:px-8 lg:grid-cols-12 lg:items-end">
+          {availability && (
+            <div className="flex max-w-xl flex-col gap-3 lg:col-span-6">
+              <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-paper">
+                <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none" />
+                  <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+                </span>
+                {availability.status ?? "Availability"}
+              </p>
+              {availability.openTo.length > 0 ? (
+                <p className="legible text-base leading-relaxed text-paper/85 md:text-lg">
+                  <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.2em] text-mute">Open to</span>
+                  {availability.openTo.join(" · ")}
+                </p>
+              ) : (
+                <p className="legible text-base leading-relaxed text-paper/85 md:text-lg">{profile.availability}</p>
+              )}
+              {availability.reply && (
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-mute">{availability.reply}</p>
+              )}
+            </div>
           )}
-          <motion.a
-            {...fadeUp(1.05)}
-            href="#contact-lanes"
-            className="group inline-flex w-fit items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-mute transition-colors hover:text-paper md:col-span-5 md:justify-self-end"
-          >
-            Choose a lane
-            <span className="relative inline-flex size-9 items-center justify-center overflow-hidden rounded-full border border-line transition-colors group-hover:border-paper/50">
+          <div className="flex flex-col gap-3 lg:col-span-6 lg:items-end">
+            <p className="eyebrow">Reach me directly</p>
+            <QuickLinks showAddress className="lg:justify-end" />
+            <a
+              href="#contact-lanes"
+              className="group inline-flex w-fit items-center gap-2 py-1 font-mono text-[11px] uppercase tracking-[0.2em] text-mute transition-colors hover:text-paper"
+            >
+              Or choose a lane
               <ArrowDown
                 aria-hidden="true"
-                className="size-4 transition-transform duration-500 ease-expo group-hover:translate-y-[150%]"
+                className="size-3.5 transition-transform duration-500 ease-expo group-hover:translate-y-0.5"
               />
-              <ArrowDown
-                aria-hidden="true"
-                className="absolute size-4 -translate-y-[150%] transition-transform duration-500 ease-expo group-hover:translate-y-0"
-              />
-            </span>
-          </motion.a>
+            </a>
+          </div>
         </div>
       </div>
 

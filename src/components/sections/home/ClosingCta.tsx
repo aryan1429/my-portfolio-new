@@ -6,7 +6,7 @@ import { HudFrame, KineticText, MagneticButton, Reveal } from "@/components/moti
 import { profile } from "@/data/portfolio";
 
 /**
- * 05 — Closing slate: big kinetic line and a magnetic call to /contact.
+ * 06 — Closing slate: big kinetic line and a magnetic call to /contact.
  * (Client component because it hands `TransitionLink` to MagneticButton as its `as` component.)
  */
 export default function ClosingCta() {
@@ -22,7 +22,7 @@ export default function ClosingCta() {
 
           <div className="relative flex flex-col items-start gap-10 md:gap-14">
             <p className="eyebrow">
-              <span className="text-paper/80">05</span>
+              <span className="text-paper/80">06</span>
               <span className="mx-2 text-paper/25">/</span>
               Next scene
             </p>

@@ -24,6 +24,19 @@
 
   --animate-blink: blink 1.1s steps(1, end) infinite;
   --animate-grain: grain 0.9s steps(1, end) infinite;
+  /* CSS-only entrance for content that must show even before hydration (contact quick links). */
+  --animate-rise-in: rise-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   @keyframes blink {
     0%,
@@ -264,9 +277,13 @@ html[data-preloaded] [data-preloader] {
   display: none;
 }
 
-/* Failsafe: never leave the page covered if JavaScript fails to boot. */
+/*
+ * Failsafe: never leave the page covered if JavaScript is slow or fails. Without JS taking over by 2 s
+ * the slate fades away on its own (Preloader cancels this animation once it starts the intro, and skips
+ * the intro entirely when it boots later than 1.8 s).
+ */
 [data-preloader] {
-  animation: preloader-failsafe 0.4s linear 7s forwards;
+  animation: preloader-failsafe 0.3s linear 2s forwards;
 }
 
 @keyframes preloader-failsafe {
@@ -300,17 +317,50 @@ html[data-preloaded] [data-preloader] {
   transform: translateY(0);
 }
 
+/*
+ * Visible keyboard focus on every interactive element. Unlayered on purpose: it outranks Tailwind
+ * utilities such as `focus-visible:outline-none`, so no component can drop its focus ring by accident.
+ * A dark halo under the ring keeps it readable over the bright WebGL core and light buttons.
+ * Text fields keep their own underline focus style (ContactComposer); `tabindex="-1"` containers
+ * (dialogs focused programmatically) are excluded.
+ */
+:is(a[href], button, summary, [role="button"], [role="tab"], [role="link"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"], input[type="range"], video[controls]):focus-visible {
+  /* Offset comes from the base rule (3px) so components can still tune it with outline-offset utilities. */
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 5px rgb(7 7 10 / 0.85);
+}
+
+:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 2px 0 0 var(--accent);
+}
+
+/* Rings already drawn by a parent pill (sr-only radios / checkboxes) must not double up. */
+.sr-only:focus-visible {
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 
   [data-preloader] {
     display: none;
+  }
+
+  .skip-link {
+    transition: none;
   }
 }

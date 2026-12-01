@@ -10,8 +10,8 @@ import PageTransition from "@/components/layout/PageTransition";
 import Preloader from "@/components/layout/Preloader";
 import Cursor from "@/components/motion/Cursor";
 import Grain from "@/components/motion/Grain";
-import { profile } from "@/data/portfolio";
-import { bootScript, siteUrl } from "@/lib/site";
+import { profile, stats } from "@/data/portfolio";
+import { bootScript, formatRoles, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const syne = Syne({
@@ -32,9 +32,12 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const primaryRoles = profile.roles.slice(0, 2).join(" & ");
+const primaryRoles = formatRoles(profile.roles);
 const defaultTitle = `${profile.name} — ${primaryRoles}`;
-const description = `${profile.name} — ${primaryRoles} building full-stack web & mobile products and cutting cinematic edits and motion graphics. ${profile.tagline}`;
+const editCount = stats.find((s) => /video edits/i.test(s.label))?.value;
+const description = `${profile.name} — ${primaryRoles}. Full-stack projects in React, Next.js, FastAPI and AI, with live demos to try, plus ${
+  editCount ? `${editCount} ` : ""
+}cinematic video edits and motion graphics.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

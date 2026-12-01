@@ -5,6 +5,7 @@ import { getImageProps } from "next/image";
 import { motion, useIsPresent } from "framer-motion";
 import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Volume2, X } from "lucide-react";
 import { HudFrame } from "@/components/motion";
+import { profile, skills } from "@/data/portfolio";
 import type { EditBreakdown, VideoEdit } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { ease, formatTimecode, prefersReducedMotion, usePrefersReducedMotion } from "@/lib/motion";
@@ -12,6 +13,7 @@ import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { useTransitionState } from "@/lib/transition";
 import { wasOpenedByGesture } from "./hashStore";
 import {
+  aspectName,
   aspectRatioValue,
   formatClock,
   indexLabel,
@@ -52,6 +54,23 @@ interface MediaInfo {
   height: number;
   duration: number;
 }
+
+/*
+ * Reel-wide workflow, shown when a clip has no per-edit `tools` (none do: per-clip tools are not in the
+ * source). Every row is backed by the profile bio ("cinematic edits and motion graphics in Adobe After
+ * Effects, color grading in DaVinci Resolve"); without those sentences it falls back to the edits-side
+ * "Editing Suite" skill group. Worded for the reel, never as a claim about one specific clip.
+ */
+const bioText = profile.bio.join(" ");
+const WORKFLOW: { label: string; value: string }[] = [
+  ...(/(edits|motion graphics)[^.]*\bin Adobe After Effects/i.test(bioText)
+    ? [{ label: "Edit & motion", value: "Adobe After Effects" }]
+    : []),
+  ...(/colou?r grading in DaVinci Resolve/i.test(bioText) ? [{ label: "Color", value: "DaVinci Resolve" }] : []),
+];
+const SUITE: string[] = WORKFLOW.length
+  ? []
+  : (skills.find((g) => g.side === "edits" && /suite|software|tools/i.test(g.title))?.items ?? []);
 
 function posterFor(src: string): string {
   const { props } = getImageProps({ src, alt: "", width: 960, height: 960 });
@@ -178,10 +197,11 @@ export default function EditLightbox({ edit, index, total, prev, next, onStep, o
     v.play().catch(() => undefined);
   };
 
+  const frameName = aspectName(edit.aspect);
   const specs: { label: string; value: string }[] = [
     { label: "Category", value: edit.category },
-    ...(edit.aspect ? [{ label: "Aspect", value: edit.aspect }] : []),
     ...(edit.duration ? [{ label: "Duration", value: edit.duration }] : []),
+    ...(edit.aspect ? [{ label: "Aspect", value: frameName ? `${edit.aspect} · ${frameName}` : edit.aspect }] : []),
     ...(format ? [{ label: "Format", value: format }] : []),
     ...(info && info.width > 0 ? [{ label: "Resolution", value: `${info.width}×${info.height}` }] : []),
     ...(!edit.duration && info && Number.isFinite(info.duration) && info.duration > 0
@@ -203,7 +223,7 @@ export default function EditLightbox({ edit, index, total, prev, next, onStep, o
       exit={{ opacity: 0 }}
       transition={fade}
       /* z-85: above the nav (z-50), below the page-transition wipe (z-90) so a deep link opens under the slate. */
-      className="fixed inset-0 z-[85] flex flex-col overflow-y-auto bg-ink/95 lg:overflow-hidden"
+      className="fixed inset-0 z-[85] flex flex-col overflow-y-auto bg-ink/[0.98] lg:overflow-hidden"
     >
       {/* Top bar */}
       <div className="flex items-center gap-4 border-b border-line px-4 py-3 md:px-6">
@@ -212,7 +232,10 @@ export default function EditLightbox({ edit, index, total, prev, next, onStep, o
           <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.bg)} />
           {edit.category}
         </span>
-        <h2 id={titleId} className="min-w-0 flex-1 truncate font-display text-lg font-semibold text-paper md:text-xl">
+        <h2
+          id={titleId}
+          className="line-clamp-2 min-w-0 flex-1 font-display text-lg leading-tight font-semibold break-words text-paper md:text-xl"
+        >
           {edit.title}
         </h2>
         <button
@@ -301,6 +324,27 @@ export default function EditLightbox({ edit, index, total, prev, next, onStep, o
           aria-label="Edit details"
           className="flex flex-col gap-8 border-t border-line px-4 py-6 md:px-6 lg:min-h-0 lg:overflow-y-auto lg:border-t-0 lg:border-l lg:py-8"
         >
+          {/* At a glance: the facts an interviewer scans first. */}
+          <section aria-labelledby="edit-specs-title">
+            <h3 id="edit-specs-title" className="eyebrow mb-3 flex items-center gap-2">
+              <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone.bg)} />
+              Clip {indexLabel(index, total).replace("/", " of ")}
+            </h3>
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
+              {specs.map((s) => (
+                <div key={s.label} className="bg-ink px-3 py-2.5 odd:last:col-span-2">
+                  <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-mute">{s.label}</dt>
+                  <dd className="mt-1 font-mono text-xs text-paper tabular-nums">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {durationSecs !== null ? (
+              <p aria-hidden="true" className="mt-3 font-mono text-[10px] tracking-[0.14em] text-mute tabular-nums">
+                IN 00:00:00:00 → OUT {formatTimecode(durationSecs)}
+              </p>
+            ) : null}
+          </section>
+
           {breakdownRows.length > 0 ? (
             <section aria-labelledby="edit-breakdown-title">
               <h3 id="edit-breakdown-title" className="eyebrow mb-4 flex items-center gap-2">
@@ -338,38 +382,54 @@ export default function EditLightbox({ edit, index, total, prev, next, onStep, o
                 ))}
               </ul>
             </section>
+          ) : WORKFLOW.length > 0 ? (
+            <section aria-labelledby="edit-workflow-title">
+              <h3 id="edit-workflow-title" className="eyebrow mb-3">
+                Workflow
+              </h3>
+              <dl className="flex flex-col">
+                {WORKFLOW.map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-mute">{row.label}</dt>
+                    <dd className="rounded-[3px] border-l-2 border-edit/70 bg-paper/[0.05] px-2 py-1 text-right text-xs text-paper/85">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs leading-relaxed text-mute">How {profile.firstName} works across the reel.</p>
+            </section>
+          ) : SUITE.length > 0 ? (
+            <section aria-labelledby="edit-suite-title">
+              <h3 id="edit-suite-title" className="eyebrow mb-3">
+                Editing suite
+              </h3>
+              <ul className="flex flex-wrap gap-1.5">
+                {SUITE.map((t) => (
+                  <li key={t} className="rounded-[3px] border-l-2 border-edit/70 bg-paper/[0.05] px-2 py-1 text-xs text-paper/85">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
 
-          <section aria-labelledby="edit-specs-title">
-            <h3 id="edit-specs-title" className="eyebrow mb-3">
-              Specs
-            </h3>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line">
-              {specs.map((s) => (
-                <div key={s.label} className="bg-ink px-3 py-2.5">
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-mute">{s.label}</dt>
-                  <dd className="mt-1 font-mono text-xs text-paper tabular-nums">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {durationSecs !== null ? (
-              <p aria-hidden="true" className="mt-3 font-mono text-[10px] tracking-[0.14em] text-mute tabular-nums">
-                IN 00:00:00:00 → OUT {formatTimecode(durationSecs)}
-              </p>
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {/* No link to a file that just failed to load. */}
+            {!failed ? (
+              <a
+                href={edit.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-mute transition-colors hover:text-paper"
+              >
+                Open video file <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
             ) : null}
-          </section>
-
-          {/* No link to a file that just failed to load. */}
-          {!failed ? (
-            <a
-              href={edit.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-auto inline-flex w-fit items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-mute transition-colors hover:text-paper"
-            >
-              Open source file <ArrowUpRight className="size-3" aria-hidden="true" />
-            </a>
-          ) : null}
+            <p aria-hidden="true" className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-mute/80 lg:block">
+              ← → step · Esc close
+            </p>
+          </div>
         </aside>
       </div>
 

@@ -55,7 +55,13 @@ export interface TechProject {
   gallery?: string[];
   liveUrl?: string;
   liveLabel?: string; // e.g. "Live demo", "Download APK"
+  /** Short honest status shown next to the links, e.g. "AI server offline — UI only". */
+  liveNote?: string;
+  /** Free-tier backend (Render) pinged when /tech loads so the live demo is awake when clicked. */
+  warmUrl?: string;
   repoUrl?: string;
+  /** Private source — show "Private repo" instead of a code link. */
+  repoPrivate?: boolean;
   featured?: boolean;
 }
 

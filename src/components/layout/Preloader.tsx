@@ -5,16 +5,21 @@ import { gsap } from "gsap";
 import { profile } from "@/data/portfolio";
 import { formatTimecode, gsapEase, prefersReducedMotion } from "@/lib/motion";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
-import { normalizePath, PRELOADED_KEY } from "@/lib/site";
+import { formatRoles, normalizePath, PRELOADED_KEY } from "@/lib/site";
 import { markIntroReady } from "@/lib/transition";
 
 /** Frames the counter "plays" from 0 → 100 %, displayed as a 24 fps timecode. */
 const CLIP_FRAMES = 100;
-/** If JS boots this late the CSS failsafe is about to hide the overlay — skip instead. */
-const LATE_BOOT_MS = 6000;
+/**
+ * If JS boots this late, skip the intro: the CSS failsafe in globals.css (2 s) hides the overlay on its own,
+ * so a slow script can never keep the page covered.
+ */
+const LATE_BOOT_MS = 1800;
 
-/** Where the outro starts (s): the lift overlaps the end of the count so content shows by ~0.85 s. */
-const OUTRO_AT = 0.75;
+/** Where the outro starts (s): the lift overlaps the end of the count; content shows from ~0.6 s, done by ~1.15 s. */
+const OUTRO_AT = 0.55;
+/** Visitor input that fast-forwards the intro (click, wheel / touch scroll, any key). */
+const SKIP_EVENTS = ["pointerdown", "wheel", "touchstart", "keydown"] as const;
 
 function Chars({ text, className }: { text: string; className?: string }) {
   return (
@@ -36,7 +41,7 @@ function Chars({ text, className }: { text: string; className?: string }) {
 /**
  * First-visit intro (once per session, home page entries only): a 0 → 100 counter rendered as a
  * timecode with a scrubber, the name rising out of masks, then the slate lifts with a crimson trailing
- * edge — ~1.4 s end to end, content uncovered from ~0.85 s. Deep links (/tech, /edits, /contact),
+ * edge — ~1.15 s end to end, content uncovered from ~0.6 s. Any click, scroll or key fast-forwards it. Deep links (/tech, /edits, /contact),
  * repeat visits and reduced motion skip it (the inline boot script hides it before first paint).
  * No waiting on window "load": the counter is choreography, not a real progress bar.
  */
@@ -84,6 +89,8 @@ export default function Preloader() {
 
     lockScroll("preloader");
     html.removeAttribute("data-preloaded");
+    // JS owns the overlay now: cancel the CSS failsafe so it cannot cut the (shorter) intro mid-lift.
+    el.style.animation = "none";
 
     const chars = el.querySelectorAll<HTMLElement>("[data-pl-char]");
     const fades = el.querySelectorAll<HTMLElement>("[data-pl-fade]");
@@ -100,30 +107,44 @@ export default function Preloader() {
     gsap.set([panel.current, edge.current], { yPercent: 0 });
     render();
 
+    const removeSkip = () => {
+      for (const type of SKIP_EVENTS) window.removeEventListener(type, skip);
+    };
+
     // One timeline: count + name rise, then (overlapping the tail of the count) name out and lift.
     const tl = gsap
       .timeline({
         onComplete: () => {
+          removeSkip();
           unlockScroll("preloader");
           complete(true);
         },
       })
-      .to(fades, { autoAlpha: 1, y: 0, duration: 0.4, ease: gsapEase.out, stagger: 0.03 }, 0)
-      .to(chars, { yPercent: 0, duration: 0.5, ease: gsapEase.out, stagger: 0.015 }, 0.05)
+      .to(fades, { autoAlpha: 1, y: 0, duration: 0.3, ease: gsapEase.out, stagger: 0.02 }, 0)
+      .to(chars, { yPercent: 0, duration: 0.38, ease: gsapEase.out, stagger: 0.012 }, 0.05)
       .to(progress, { p: 1, duration: OUTRO_AT + 0.1, ease: "power2.inOut", onUpdate: render }, 0)
-      .to(chars, { yPercent: -115, duration: 0.4, ease: gsapEase.inOut, stagger: 0.01 }, OUTRO_AT)
-      .to(fades, { autoAlpha: 0, y: -10, duration: 0.25, ease: "power2.in" }, OUTRO_AT)
-      .add(() => markIntroReady(), OUTRO_AT + 0.08)
-      .to(panel.current, { yPercent: -100, duration: 0.55, ease: gsapEase.inOut }, OUTRO_AT + 0.08)
-      .to(edge.current, { yPercent: -100, duration: 0.55, ease: gsapEase.inOut }, OUTRO_AT + 0.14);
+      .to(chars, { yPercent: -115, duration: 0.35, ease: gsapEase.inOut, stagger: 0.008 }, OUTRO_AT)
+      .to(fades, { autoAlpha: 0, y: -10, duration: 0.2, ease: "power2.in" }, OUTRO_AT)
+      .add(() => markIntroReady(), OUTRO_AT + 0.05)
+      .to(panel.current, { yPercent: -100, duration: 0.5, ease: gsapEase.inOut }, OUTRO_AT + 0.05)
+      .to(edge.current, { yPercent: -100, duration: 0.5, ease: gsapEase.inOut }, OUTRO_AT + 0.1);
+
+    // Any input fast-forwards: jump to the lift and play it at 2.5x (~0.25 s), so nobody waits on the intro.
+    function skip() {
+      removeSkip();
+      if (tl.time() < OUTRO_AT) tl.seek(OUTRO_AT);
+      tl.timeScale(2.5);
+    }
+    for (const type of SKIP_EVENTS) window.addEventListener(type, skip, { passive: true });
 
     return () => {
+      removeSkip();
       tl.kill();
       unlockScroll("preloader");
     };
   }, []);
 
-  const roles = profile.roles.join("  ×  ");
+  const roles = formatRoles(profile.roles);
 
   return (
     <div ref={root} data-preloader aria-hidden="true" className="fixed inset-0 z-[100] overflow-hidden">

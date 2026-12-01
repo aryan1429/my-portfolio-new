@@ -10,7 +10,7 @@ interface SpecRow {
 }
 
 /**
- * 01 — Overview: portrait in a viewfinder, bio revealed line by line, counted stats and mono spec rows.
+ * 02 — Overview: portrait in a viewfinder, bio revealed line by line, counted stats and mono spec rows.
  */
 export default function About() {
   const specs: SpecRow[] = [
@@ -22,7 +22,7 @@ export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="relative py-24 md:py-36">
       <div className="container-x">
-        <SectionHeading id="about-title" index="01" eyebrow="Overview" title={"Two crafts,\none signal"} />
+        <SectionHeading id="about-title" index="02" eyebrow="Overview" title={"Two crafts,\none signal"} />
 
         <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5" y={40}>
@@ -34,13 +34,14 @@ export default function About() {
                     alt={`Portrait of ${profile.name}`}
                     fill
                     sizes="(min-width: 1440px) 560px, (min-width: 1024px) 38vw, (min-width: 448px) 28rem, 100vw"
-                    className="object-cover"
+                    className="object-cover grayscale-[85%] contrast-[1.08] brightness-90"
                   />
+                  {/* Event-photo backdrop: mono grade + a vignette around the subject so the background recedes. */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-[linear-gradient(to_top,rgb(7_7_10/0.7),transparent_45%),linear-gradient(115deg,rgb(91_108_255/0.18),transparent_40%,rgb(255_46_77/0.16))]"
+                    className="absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_34%,transparent_40%,rgb(7_7_10/0.72)_100%),linear-gradient(to_top,rgb(7_7_10/0.75),transparent_45%),linear-gradient(115deg,rgb(91_108_255/0.18),transparent_40%,rgb(255_46_77/0.16))]"
                   />
-                  <HudFrame rec recLabel="Live" label={profile.name} timecode fps={24} size={16} inset={14} />
+                  <HudFrame label={profile.name} timecode fps={24} size={16} inset={14} />
                 </div>
               </TiltCard>
               <figcaption className="mt-4 flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-mute uppercase">

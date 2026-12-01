@@ -114,7 +114,10 @@ export default function EditsHero() {
 
         <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12 lg:gap-8">
           {editingBio ? (
-            <Reveal delay={0.1} className="lg:col-span-5">
+            <Reveal
+              delay={0.1}
+              className="rounded-lg border border-line bg-ink/80 p-5 backdrop-blur-sm lg:col-span-5"
+            >
               <p className="mb-4">
                 <ScrambleText
                   text={editRole ?? "Logline"}
@@ -126,11 +129,12 @@ export default function EditsHero() {
           ) : null}
 
           <Reveal delay={0.2} className={cn(editingBio ? "lg:col-span-3" : "lg:col-span-5")}>
-            <dl className="legible grid grid-cols-2 gap-x-6 gap-y-6">
+            {/* Backed panel (like the Tracks card): the bright 3D filmstrip runs straight through this column. */}
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-lg border border-line bg-ink/80 p-4 backdrop-blur-sm md:p-5">
               {readouts.map((r) => (
                 <div key={r.label} className="hairline pt-3">
                   <dt className="eyebrow">{r.label}</dt>
-                  <dd className="mt-2 font-display text-3xl font-bold tabular-nums text-paper md:text-4xl">
+                  <dd className="mt-2 font-display text-3xl font-bold tabular-nums text-paper md:text-4xl lg:text-[clamp(1.6rem,2.3vw,2.25rem)]">
                     {r.scramble ? <ScrambleText text={r.value} trigger="inView" /> : <Counter value={r.value} />}
                   </dd>
                   {r.note ? (

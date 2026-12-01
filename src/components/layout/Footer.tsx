@@ -2,10 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
+import QuickLinks from "@/components/layout/QuickLinks";
 import TransitionLink from "@/components/layout/TransitionLink";
 import { profile, socials } from "@/data/portfolio";
 import { scrollTo } from "@/lib/scroll";
-import { navItems } from "@/lib/site";
+import { formatRoles, navItems, parseAvailability } from "@/lib/site";
+
+const availability = parseAvailability(profile.availability);
 
 const noopSubscribe = () => () => {};
 const readYear = () => new Date().getFullYear();
@@ -17,12 +20,12 @@ function useYear(): number | null {
 }
 
 /**
- * Closing slate: giant "Let's work" call to /contact, socials, sitemap, © year and back-to-top.
+ * Closing slate: giant "Let's work" call to /contact, the same quick links as the contact hero (email + copy,
+ * LinkedIn, GitHub, Résumé) with the "open to" line, socials, sitemap, © year and back-to-top.
  */
 export default function Footer() {
   const year = useYear();
   const external = socials.filter((s) => s.id !== "email");
-  const email = profile.email;
 
   return (
     <footer className="relative z-10 overflow-hidden border-t border-line bg-ink">
@@ -34,13 +37,13 @@ export default function Footer() {
       <div className="container-x relative pb-8 pt-20 md:pt-28">
         <div className="flex items-center justify-between gap-4">
           <p className="eyebrow">(End credits)</p>
-          {profile.availability && (
-            <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-paper/70">
+          {availability && (
+            <p className="flex items-center gap-2 text-right font-mono text-[11px] uppercase tracking-[0.2em] text-paper/70">
               <span className="relative flex size-2">
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none" />
                 <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
               </span>
-              Available for work
+              {availability.status ?? "Available for work"}
             </p>
           )}
         </div>
@@ -69,14 +72,16 @@ export default function Footer() {
           </span>
         </TransitionLink>
 
-        {email && (
-          <a
-            href={`mailto:${email}`}
-            className="mt-6 inline-block break-all font-mono text-sm text-paper/70 underline decoration-line underline-offset-8 transition-colors hover:text-accent hover:decoration-accent md:text-base"
-          >
-            {email}
-          </a>
-        )}
+        <div className="mt-8 flex flex-col gap-4">
+          <QuickLinks showAddress label="Footer quick links" />
+          {availability && availability.openTo.length > 0 && (
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-mute">
+              <span className="text-paper/70">Open to</span>
+              <span className="mx-2 text-paper/25">/</span>
+              {availability.openTo.join(" · ")}
+            </p>
+          )}
+        </div>
 
         <div className="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-2 md:mt-24 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -91,7 +96,7 @@ export default function Footer() {
               {navItems.map((item) => (
                 <li key={item.href}>
                   <TransitionLink
-                    href={item.href}
+                    href={item.href === "/tech" ? "/tech#projects" : item.href}
                     label={item.label}
                     className="group inline-flex items-baseline gap-3 text-sm text-paper/80 transition-colors hover:text-accent"
                   >
@@ -116,7 +121,7 @@ export default function Footer() {
                       rel={isHttp ? "noopener noreferrer" : undefined}
                       className="group inline-flex items-center gap-2 text-sm text-paper/80 transition-colors hover:text-accent"
                     >
-                      <span>{s.label}</span>
+                      <span>{s.id === "resume" ? "Résumé (PDF)" : s.label}</span>
                       {s.handle && <span className="font-mono text-[11px] text-mute">{s.handle}</span>}
                       <ArrowUpRight
                         aria-hidden="true"
@@ -135,7 +140,7 @@ export default function Footer() {
           <p>
             © {year ?? ""} {profile.name}
             <span className="mx-2 text-paper/20">/</span>
-            {profile.roles.slice(0, 2).join(" & ")}
+            {formatRoles(profile.roles)}
           </p>
           <button
             type="button"

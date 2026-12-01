@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ScrollProgress } from "@/components/motion";
+import BackendWarmup from "@/components/sections/tech/BackendWarmup";
 import TechCta from "@/components/sections/tech/TechCta";
 import TechHeader from "@/components/sections/tech/TechHeader";
 import TechProjects from "@/components/sections/tech/TechProjects";
@@ -35,6 +36,7 @@ export default function TechPage() {
   return (
     <>
       <ScrollProgress />
+      <BackendWarmup />
       <TechHeader />
       <TechStackStrip />
       <TechProjects />

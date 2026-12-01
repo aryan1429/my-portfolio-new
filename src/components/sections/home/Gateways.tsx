@@ -8,6 +8,8 @@ import { counts, editCategoryCounts, pad2, skillGroups, topStack } from "./data"
 interface GatewaySpec {
   side: "tech" | "edits";
   href: "/tech" | "/edits";
+  /** Where the door actually goes (tech lands straight on the project grid). */
+  to: string;
   label: string;
   letter: string;
   word: string;
@@ -15,8 +17,8 @@ interface GatewaySpec {
 }
 
 const GATEWAYS: readonly GatewaySpec[] = [
-  { side: "tech", href: "/tech", label: "Tech", letter: "A", word: "Tech", subtitle: "Full-Stack & Engineering" },
-  { side: "edits", href: "/edits", label: "Edits", letter: "B", word: "Edits", subtitle: "Video Editing & Motion" },
+  { side: "tech", href: "/tech", to: "/tech#projects", label: "Tech", letter: "A", word: "Tech", subtitle: "Full-Stack & Engineering" },
+  { side: "edits", href: "/edits", to: "/edits", label: "Edits", letter: "B", word: "Edits", subtitle: "Video Editing & Motion" },
 ];
 
 const TONE = {
@@ -106,7 +108,7 @@ function Gateway({ spec, index }: { spec: GatewaySpec; index: number }) {
   const tone = TONE[spec.side];
   return (
     <TransitionLink
-      href={spec.href}
+      href={spec.to}
       label={spec.label}
       data-cursor="Enter"
       aria-label={`Enter ${spec.word} — ${spec.subtitle}`}

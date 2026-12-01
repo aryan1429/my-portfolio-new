@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/motion";
 import { socials } from "@/data/portfolio";
 import type { SocialLink } from "@/data/types";
@@ -43,21 +43,21 @@ export default function ContactSocials() {
         <ul className="mt-14 border-t border-line md:mt-20">
           {rows.map((s, i) => {
             const isResume = s.id === "resume";
-            const external = /^https?:\/\//.test(s.href);
             const tint = TINT[s.id] ?? NEUTRAL;
             const handle = readout(s);
-            const Arrow = isResume ? ArrowDown : ArrowUpRight;
+            const label = isResume ? "Résumé" : s.label;
             return (
               <Reveal key={s.id} as="li" delay={i * 0.06} y={20} blur={0} className="border-b border-line">
+                {/* Every row opens in a new tab — the résumé PDF too, so a reader can view it without a download. */}
                 <a
                   href={s.href}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  {...(isResume ? { download: "" } : {})}
-                  data-cursor={isResume ? "Download" : "Open"}
+                  target="_blank"
+                  rel={isResume ? "noopener" : "noopener noreferrer"}
+                  data-cursor="Open"
                   aria-label={
                     isResume
-                      ? `${s.label} — download PDF`
-                      : `${s.label}${s.handle ? ` — ${s.handle}` : ""} (opens in a new tab)`
+                      ? `${label} — PDF (opens in a new tab)`
+                      : `${label}${s.handle ? ` — ${s.handle}` : ""} (opens in a new tab)`
                   }
                   className="group relative flex items-center gap-4 overflow-hidden py-6 outline-offset-[-2px] sm:gap-8 md:py-9"
                 >
@@ -85,7 +85,7 @@ export default function ContactSocials() {
                         tint.text,
                       )}
                     >
-                      {s.label}
+                      {label}
                     </span>
                     <span
                       className="min-w-0 truncate font-mono text-[11px] tracking-[0.08em] text-paper/65 transition-all duration-500 ease-expo md:text-xs fine:md:translate-y-1 md:group-hover:translate-y-0 md:group-hover:text-paper md:group-focus-visible:translate-y-0 md:group-focus-visible:text-paper"
@@ -98,23 +98,13 @@ export default function ContactSocials() {
                     aria-hidden="true"
                     className="relative inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line transition-colors duration-500 group-hover:border-paper group-hover:bg-paper group-hover:text-ink md:size-16"
                   >
-                    <Arrow
+                    <ArrowUpRight
                       strokeWidth={1.5}
-                      className={cn(
-                        "size-5 transition-transform duration-500 ease-expo md:size-6",
-                        isResume
-                          ? "group-hover:translate-y-[170%]"
-                          : "group-hover:-translate-y-[170%] group-hover:translate-x-[170%]",
-                      )}
+                      className="size-5 transition-transform duration-500 ease-expo group-hover:-translate-y-[170%] group-hover:translate-x-[170%] md:size-6"
                     />
-                    <Arrow
+                    <ArrowUpRight
                       strokeWidth={1.5}
-                      className={cn(
-                        "absolute size-5 transition-transform duration-500 ease-expo md:size-6",
-                        isResume
-                          ? "-translate-y-[170%] group-hover:translate-y-0"
-                          : "-translate-x-[170%] translate-y-[170%] group-hover:translate-x-0 group-hover:translate-y-0",
-                      )}
+                      className="absolute size-5 -translate-x-[170%] translate-y-[170%] transition-transform duration-500 ease-expo group-hover:translate-x-0 group-hover:translate-y-0 md:size-6"
                     />
                   </span>
                 </a>

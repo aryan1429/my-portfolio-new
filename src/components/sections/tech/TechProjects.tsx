@@ -9,18 +9,25 @@ import { cn } from "@/lib/cn";
 import { ease, usePrefersReducedMotion } from "@/lib/motion";
 import { useIntroReady, useTransitionState } from "@/lib/transition";
 import FilterBar, { type FilterOption } from "./FilterBar";
-import ProjectCard from "./ProjectCard";
+import ProjectCard, { type CardSize } from "./ProjectCard";
 import ProjectModal from "./ProjectModal";
 import { hashToId, setLocationHash, useLocationHash } from "./hash";
-import { matchesFilter, pad2, type TechFilter } from "./utils";
+import { matchesFilter, packGrid, pad2, type LgSpan, type MdSpan, type TechFilter } from "./utils";
 
 const TOTAL = techProjects.length;
-const POSITION = new Map(techProjects.map((p, i) => [p.slug, i + 1] as const));
+/** Numbering follows the packed "All" layout so card indices read 01 → 08 in visual order. */
+const ALL_ORDER = packGrid(techProjects).map((slot) => slot.project);
+const POSITION = new Map(ALL_ORDER.map((p, i) => [p.slug, i + 1] as const));
 
 const FILTER_OPTIONS: FilterOption[] = [
   { value: "All", count: TOTAL },
   ...techCategories.map((c) => ({ value: c, count: techProjects.filter((p) => p.categories.includes(c)).length })),
 ];
+
+/** Static class strings per span (Tailwind needs literal class names). lg is always explicit so md spans never leak up. */
+const MD_SPAN: Record<MdSpan, string> = { 1: "md:col-span-1", 2: "md:col-span-2" };
+const LG_SPAN: Record<LgSpan, string> = { 1: "lg:col-span-1", 2: "lg:col-span-2", 3: "lg:col-span-3" };
+const CARD_SIZE: Record<LgSpan, CardSize> = { 1: "default", 2: "large", 3: "wide" };
 
 function neighbours(list: readonly TechProject[], slug: string): [TechProject | null, TechProject | null] {
   const i = list.findIndex((p) => p.slug === slug);
@@ -36,12 +43,15 @@ export default function TechProjects() {
   const reduced = usePrefersReducedMotion();
   const [filter, setFilter] = useState<TechFilter>("All");
   const visible = useMemo(() => techProjects.filter((p) => matchesFilter(p, filter)), [filter]);
+  // Hole-free rows for the current filter (lg 3 cols / md 2 cols); also the DOM + keyboard order.
+  const slots = useMemo(() => packGrid(visible), [visible]);
 
   // Modal state lives in the URL hash.
   const hash = useLocationHash();
   const openId = hashToId(hash);
   const openProject = techProjects.find((p) => p.slug === openId) ?? null;
-  const navList = openProject && visible.some((p) => p.slug === openProject.slug) ? visible : techProjects;
+  const ordered = useMemo(() => slots.map((slot) => slot.project), [slots]);
+  const navList = openProject && ordered.some((p) => p.slug === openProject.slug) ? ordered : ALL_ORDER;
   const [prev, next] = openProject ? neighbours(navList, openProject.slug) : [null, null];
 
   const openerRef = useRef<HTMLElement | null>(null);
@@ -70,7 +80,9 @@ export default function TechProjects() {
 
   // First reveal waits for the preloader / page wipe and for the grid to be in view.
   const gridRef = useRef<HTMLUListElement>(null);
-  const inView = useInView(gridRef, { once: true, amount: 0.08 });
+  // Margin-based (not a fraction of the list): on phones the stacked grid is ~5000px tall, so a
+  // fractional threshold left the first card hidden after "Jump to projects" / #projects landings.
+  const inView = useInView(gridRef, { once: true, margin: "0px 0px -12% 0px" });
   const intro = useIntroReady();
   const { phase } = useTransitionState();
   const revealed = reduced || (inView && intro && (phase === "idle" || phase === "revealing"));
@@ -78,7 +90,11 @@ export default function TechProjects() {
   const activeLabel = filter === "All" ? "all categories" : filter;
 
   return (
-    <section aria-labelledby="tech-projects-title" className="container-x relative py-24 md:py-32">
+    <section
+      id="projects"
+      aria-labelledby="tech-projects-title"
+      className="container-x relative scroll-mt-[calc(var(--nav-height)+1rem)] py-24 md:py-32"
+    >
       <SectionHeading
         id="tech-projects-title"
         index="01"
@@ -99,14 +115,14 @@ export default function TechProjects() {
 
       <ul
         ref={gridRef}
-        className="mt-8 grid grid-flow-dense grid-cols-1 gap-5 md:mt-10 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
+        className="mt-8 grid grid-cols-1 gap-5 md:mt-10 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
       >
         <AnimatePresence mode="popLayout" initial>
-          {visible.map((project, i) => (
+          {slots.map(({ project, md, lg }, i) => (
             <motion.li
               key={project.slug}
               layout={reduced ? false : "position"}
-              className={cn("relative", project.featured && "md:col-span-2")}
+              className={cn("relative", MD_SPAN[md], LG_SPAN[lg])}
               initial={reduced ? { opacity: 0 } : { opacity: 0, y: 48, scale: 0.97, filter: "blur(10px)" }}
               animate={
                 revealed
@@ -127,6 +143,7 @@ export default function TechProjects() {
                 project={project}
                 index={POSITION.get(project.slug) ?? i + 1}
                 total={TOTAL}
+                size={CARD_SIZE[lg]}
                 onOpen={openProjectBySlug}
                 buttonRef={(el) => {
                   if (el) cardButtons.current.set(project.slug, el);

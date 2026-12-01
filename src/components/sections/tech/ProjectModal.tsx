@@ -3,13 +3,15 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, X } from "lucide-react";
 import { MagneticButton } from "@/components/motion";
 import type { TechProject } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { ease, usePrefersReducedMotion } from "@/lib/motion";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { warmBackend } from "./BackendWarmup";
 import ProjectGallery from "./ProjectGallery";
+import StatusChip from "./StatusChip";
 import { isHttpUrl, pad2, projectImages } from "./utils";
 
 const LOCK_REASON = "tech-project-modal";
@@ -168,17 +170,20 @@ export default function ProjectModal({ project, index, total, prev, next, onClos
                   className="px-5 pb-12 pt-6 md:px-8 md:pt-8"
                 >
                   <header className="flex flex-col gap-4">
-                    <ul className="flex flex-wrap gap-1.5" aria-label="Categories">
-                      {project.categories.map((c) => (
-                        <li
-                          key={c}
-                          className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/75"
-                        >
-                          <span aria-hidden="true" className="size-1 rounded-full bg-tech" />
-                          {c}
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <StatusChip project={project} className="py-1" />
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Categories">
+                        {project.categories.map((c) => (
+                          <li
+                            key={c}
+                            className="flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/75"
+                          >
+                            <span aria-hidden="true" className="size-1 rounded-full bg-tech" />
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                     <h2
                       id="tech-modal-title"
                       className="font-display text-[clamp(2rem,5.5vw,4.25rem)] font-bold leading-[0.95] tracking-[-0.03em] text-balance"
@@ -259,31 +264,48 @@ export default function ProjectModal({ project, index, total, prev, next, onClos
                           </div>
                         </dl>
 
-                        {project.liveUrl || project.repoUrl ? (
-                          <div className="mt-7 flex flex-wrap gap-3 border-t border-line pt-6">
-                            {project.liveUrl ? (
-                              <MagneticButton
-                                as="a"
-                                href={project.liveUrl}
-                                {...externalProps(project.liveUrl)}
-                                className="flex items-center gap-2 rounded-full bg-tech px-5 py-3 text-sm font-medium text-paper shadow-[0_10px_30px_-10px_var(--color-tech)] transition-colors hover:bg-[#6d7cff]"
-                              >
-                                {project.liveLabel ?? "Live"}
-                                <ArrowUpRight className="size-4" aria-hidden="true" />
-                                {isHttpUrl(project.liveUrl) ? <span className="sr-only"> (opens in a new tab)</span> : null}
-                              </MagneticButton>
-                            ) : null}
-                            {project.repoUrl ? (
-                              <MagneticButton
-                                as="a"
-                                href={project.repoUrl}
-                                {...externalProps(project.repoUrl)}
-                                className="flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium text-paper/90 transition-colors hover:border-tech-2/60 hover:text-paper"
-                              >
-                                Repository
-                                <ArrowUpRight className="size-4" aria-hidden="true" />
-                                {isHttpUrl(project.repoUrl) ? <span className="sr-only"> (opens in a new tab)</span> : null}
-                              </MagneticButton>
+                        {project.liveUrl || project.repoUrl || project.repoPrivate || project.liveNote ? (
+                          <div className="mt-7 border-t border-line pt-6">
+                            <div className="flex flex-wrap gap-3">
+                              {project.liveUrl ? (
+                                <MagneticButton
+                                  as="a"
+                                  href={project.liveUrl}
+                                  {...externalProps(project.liveUrl)}
+                                  onPointerEnter={() => warmBackend(project.warmUrl)}
+                                  onFocus={() => warmBackend(project.warmUrl)}
+                                  className="flex items-center gap-2 rounded-full bg-tech px-5 py-3 text-sm font-medium text-paper shadow-[0_10px_30px_-10px_var(--color-tech)] transition-colors hover:bg-[#6d7cff]"
+                                >
+                                  {project.liveLabel ?? "Live"}
+                                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                                  {isHttpUrl(project.liveUrl) ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                                </MagneticButton>
+                              ) : null}
+                              {project.repoUrl && !project.repoPrivate ? (
+                                <MagneticButton
+                                  as="a"
+                                  href={project.repoUrl}
+                                  {...externalProps(project.repoUrl)}
+                                  className="flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-medium text-paper/90 transition-colors hover:border-tech-2/60 hover:text-paper"
+                                >
+                                  Repository
+                                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                                  {isHttpUrl(project.repoUrl) ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                                </MagneticButton>
+                              ) : project.repoPrivate ? (
+                                <span className="flex items-center gap-2 rounded-full border border-dashed border-line px-5 py-3 text-sm text-mute">
+                                  <Lock className="size-4" aria-hidden="true" />
+                                  Private repository
+                                </span>
+                              ) : null}
+                            </div>
+                            {project.liveNote ? (
+                              <p className="mt-4 flex gap-2 font-mono text-[11px] leading-relaxed text-mute">
+                                <span aria-hidden="true" className="text-tech-2/70">
+                                  {"//"}
+                                </span>
+                                <span>{project.liveNote}</span>
+                              </p>
                             ) : null}
                           </div>
                         ) : null}

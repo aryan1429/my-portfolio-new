@@ -11,7 +11,8 @@ import { HudFrame, Reveal, SectionHeading } from "@/components/motion";
 import type { TechProject, VideoEdit } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatTimecode } from "@/lib/motion";
-import { durationSeconds, featuredEdits, featuredTech, pad2 } from "./data";
+import { durationSeconds, featuredEdits, pad2, projectStatus, selectedTech } from "./data";
+import { CodeLink, LiveLink, StatusChip } from "./ProjectLinks";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -28,22 +29,23 @@ const FRAME: Record<Aspect | "default", { aspect: string; width: string }> = {
   default: { aspect: "aspect-[4/5]", width: "lg:motion-safe:w-[calc(42svh*0.8)]" },
 };
 
-const TECH = featuredTech();
+const TECH = selectedTech(6);
 const EDITS = featuredEdits();
 const TOTAL = TECH.length + EDITS.length;
 
 function TechCard({ project, index }: { project: TechProject; index: number }) {
   const meta = [project.categories.join(" / "), project.year].filter(Boolean).join(" · ");
+  const status = projectStatus(project);
   return (
     <li data-card className="min-w-0 shrink-0 lg:motion-safe:w-[calc(36svh*1.6)]">
-      <TransitionLink
-        href={`/tech#${project.slug}`}
-        label="Tech"
-        data-cursor="View"
-        className="group block"
-        aria-label={`${project.title} — view on the Tech page`}
-      >
-        <article>
+      <article>
+        <TransitionLink
+          href={`/tech#${project.slug}`}
+          label="Tech"
+          data-cursor="View"
+          className="group block"
+          aria-label={`${project.title} — case study on the Tech page`}
+        >
           <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-line bg-ink-2 transition-colors duration-500 group-hover:border-tech/60">
             <div data-parallax className="absolute inset-0 lg:motion-safe:-inset-x-[7%]">
               <Image
@@ -58,7 +60,7 @@ function TechCard({ project, index }: { project: TechProject; index: number }) {
               aria-hidden="true"
               className="absolute inset-0 bg-[linear-gradient(to_top,rgb(7_7_10/0.65),transparent_50%)] transition-opacity duration-500 group-hover:opacity-60"
             />
-            <HudFrame label={`T—${pad2(index + 1)}`} resolution={project.liveLabel} size={14} inset={12} />
+            <HudFrame label={`T—${pad2(index + 1)}`} resolution={status.label} size={14} inset={12} />
           </div>
           <div className="mt-5 flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.2em] uppercase">
             <span className="text-tech">
@@ -73,27 +75,39 @@ function TechCard({ project, index }: { project: TechProject; index: number }) {
               className="mt-1 size-6 shrink-0 text-tech transition-transform duration-500 ease-expo group-hover:rotate-45"
             />
           </h4>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/70 md:text-base">{project.summary}</p>
-          {project.stack.length > 0 && (
-            <ul
-              className="mt-4 flex flex-wrap gap-1.5 lg:motion-safe:[@media(max-height:46rem)]:hidden"
-              aria-label="Stack"
-            >
-              {project.stack.slice(0, 5).map((item) => (
-                <li
-                  key={item}
-                  className="rounded-full border border-tech/25 px-2.5 py-1 font-mono text-[10px] text-paper/75"
-                >
-                  {item}
-                </li>
-              ))}
-              {project.stack.length > 5 && (
-                <li className="px-1 py-1 font-mono text-[10px] text-mute">+{project.stack.length - 5}</li>
-              )}
-            </ul>
-          )}
-        </article>
-      </TransitionLink>
+          <p className="mt-2 line-clamp-2 max-w-xl text-sm leading-relaxed text-paper/70 md:text-base">
+            {project.summary}
+          </p>
+        </TransitionLink>
+        {project.stack.length > 0 && (
+          <ul
+            className="mt-4 flex flex-wrap gap-1.5 lg:motion-safe:[@media(max-height:46rem)]:hidden"
+            aria-label="Stack"
+          >
+            {project.stack.slice(0, 5).map((item) => (
+              <li
+                key={item}
+                className="rounded-full border border-tech/25 px-2.5 py-1 font-mono text-[10px] text-paper/75"
+              >
+                {item}
+              </li>
+            ))}
+            {project.stack.length > 5 && (
+              <li className="px-1 py-1 font-mono text-[10px] text-mute">+{project.stack.length - 5}</li>
+            )}
+          </ul>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <StatusChip status={status} />
+          <LiveLink project={project} />
+          <CodeLink project={project} />
+        </div>
+        {!project.liveUrl && project.liveNote && (
+          <p className="mt-2.5 max-w-xl font-mono text-[11px] leading-relaxed text-paper/50 lg:motion-safe:hidden">
+            {project.liveNote}
+          </p>
+        )}
+      </article>
     </li>
   );
 }
@@ -176,7 +190,7 @@ function Slate({ side, count, title }: { side: "tech" | "edits"; count: number; 
 }
 
 /**
- * 03 — Selected work. Desktop: the section pins and the reel scrubs sideways with the scroll
+ * 04 — Selected work. Desktop: the section pins and the reel scrubs sideways with the scroll
  * (thumbnails parallax inside their frames). Mobile / reduced motion: plain vertical lists.
  */
 export default function SelectedWork() {
@@ -249,7 +263,7 @@ export default function SelectedWork() {
         className="relative flex flex-col lg:motion-safe:h-svh lg:motion-safe:overflow-hidden lg:motion-safe:pt-[calc(var(--nav-height)+2.5rem)] lg:motion-safe:pb-10"
       >
         <div className="container-x flex flex-col gap-8 lg:motion-safe:flex-row lg:motion-safe:items-end lg:motion-safe:justify-between">
-          <SectionHeading id="work-title" index="03" eyebrow="Selected work" title="Shipped & cut" />
+          <SectionHeading id="work-title" index="04" eyebrow="Selected work" title="Shipped & cut" />
           <Reveal y={10} blur={0} className="hidden w-72 shrink-0 lg:motion-safe:block">
             <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-mute uppercase">
               <span>Scrub</span>
@@ -273,7 +287,7 @@ export default function SelectedWork() {
           {TECH.length > 0 && (
             <div className="flex flex-col gap-8 lg:motion-safe:flex-row lg:motion-safe:items-end lg:motion-safe:gap-10">
               <Slate side="tech" count={TECH.length} title="Tech" />
-              <ul className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:motion-safe:flex lg:motion-safe:items-end lg:motion-safe:gap-10">
+              <ul className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3 lg:motion-safe:flex lg:motion-safe:items-end lg:motion-safe:gap-10">
                 {TECH.map((project, i) => (
                   <TechCard key={project.slug} project={project} index={i} />
                 ))}
@@ -284,7 +298,7 @@ export default function SelectedWork() {
           {EDITS.length > 0 && (
             <div className="flex flex-col gap-8 lg:motion-safe:flex-row lg:motion-safe:items-end lg:motion-safe:gap-10">
               <Slate side="edits" count={EDITS.length} title="Edits" />
-              <ul className="grid grid-cols-2 items-start gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:motion-safe:flex lg:motion-safe:items-end lg:motion-safe:gap-8">
+              <ul className="grid grid-cols-2 items-start gap-x-4 gap-y-10 md:grid-cols-4 lg:motion-safe:flex lg:motion-safe:items-end lg:motion-safe:gap-8">
                 {EDITS.map((edit, i) => (
                   <EditFrame key={edit.slug} edit={edit} index={i} />
                 ))}
@@ -295,7 +309,7 @@ export default function SelectedWork() {
           <div className="flex shrink-0 flex-col gap-3 border-t border-line pt-8 sm:flex-row lg:motion-safe:h-[42svh] lg:motion-safe:w-72 lg:motion-safe:flex-col lg:motion-safe:justify-end lg:motion-safe:border-t-0 lg:motion-safe:border-l lg:motion-safe:pt-0 lg:motion-safe:pl-6 lg:motion-safe:pr-[max(1.25rem,4vw)]">
             <span className="eyebrow mb-2">End of reel</span>
             <TransitionLink
-              href="/tech"
+              href="/tech#projects"
               label="Tech"
               className="group inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight uppercase transition-colors hover:text-tech"
             >

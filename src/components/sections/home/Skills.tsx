@@ -70,14 +70,14 @@ function SkillColumn({ side }: { side: Side }) {
   );
 }
 
-/** 02 — Toolkit: tech groups and edit-suite groups side by side as chip racks. */
+/** 03 — Toolkit: tech groups and edit-suite groups side by side as chip racks. */
 export default function Skills() {
   return (
     <section id="skills" aria-labelledby="skills-title" className="relative py-24 md:py-32">
       <div className="container-x">
         <SectionHeading
           id="skills-title"
-          index="02"
+          index="03"
           eyebrow="Toolkit"
           title={"Stack &\nsuite"}
           description="The languages, frameworks and platforms I ship with — and the software I cut, grade and animate in."

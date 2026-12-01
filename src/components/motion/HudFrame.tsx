@@ -54,7 +54,8 @@ export default function HudFrame({
 }: HudFrameProps) {
   const toneBorder = tone === "accent" ? "border-accent/80" : "border-paper/55";
   const toneText = tone === "accent" ? "text-accent" : "text-paper/75";
-  const label10 = cn("font-mono text-[10px] leading-none tracking-[0.18em] uppercase tabular-nums", toneText);
+  // Small ink backing keeps HUD labels readable over screenshots and the 3D scene.
+  const label10 = cn("rounded-sm bg-ink/70 px-1.5 py-1 font-mono text-[10px] leading-none tracking-[0.18em] uppercase tabular-nums", toneText);
   const showTimecode = timecode !== false;
   const hasBottomRight = showTimecode || fps !== undefined;
 

@@ -74,3 +74,51 @@ export const bootScript = `(function(){try{var d=document.documentElement,p=loca
 )};for(var i=0;i<m.length;i++){if(p===m[i][0]||p.indexOf(m[i][0]+"/")===0){s=m[i][1];break}}d.setAttribute("data-side",s);var r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(r||p!=="/"||sessionStorage.getItem(${JSON.stringify(
   PRELOADED_KEY,
 )})==="1")d.setAttribute("data-preloaded","")}catch(e){document.documentElement.setAttribute("data-preloaded","")}})();`;
+
+/* ───────────────────────────── Display helpers (pure: data is passed in) ───────────────────────────── */
+
+/**
+ * Primary role line: "Full-Stack Developer · Video Editor & Motion Graphics Artist". A middot (not "&")
+ * joins the roles because the second role already contains an ampersand.
+ */
+export function formatRoles(roles: readonly string[], count = 2): string {
+  return roles.slice(0, count).join(" · ");
+}
+
+export interface AvailabilitySummary {
+  /** Leading status, e.g. "Available for work" (the text before the em dash). */
+  status?: string;
+  /** The "open to …" list, full-time first, e.g. ["Full-time opportunities", "Internships", …]. */
+  openTo: string[];
+  /** Response-time sentence, e.g. "Typically replies within 24 hours". */
+  reply?: string;
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Ranking for the "open to" list: what a hiring reader looks for comes first. */
+function openToRank(item: string): number {
+  if (/full[\s-]?time/i.test(item)) return 0;
+  if (/intern/i.test(item)) return 1;
+  if (/freelance/i.test(item)) return 2;
+  return 3;
+}
+
+/**
+ * Split `profile.availability` into scannable parts without adding facts: every word shown comes from
+ * the source sentence. Returns null when there is no availability text.
+ */
+export function parseAvailability(text: string | undefined): AvailabilitySummary | null {
+  if (!text?.trim()) return null;
+  const status = /^(.{1,48}?)\s[—–]\s/.exec(text)?.[1]?.trim();
+  const list = /\bopen to ([^.]+)/i.exec(text)?.[1] ?? "";
+  const openTo = list
+    .split(/,\s*(?:and\s+)?|\s+and\s+/i)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s, i) => ({ s: capitalize(s), i }))
+    .sort((a, b) => openToRank(a.s) - openToRank(b.s) || a.i - b.i)
+    .map(({ s }) => s);
+  const reply = /\b(typically replies[^.]*)/i.exec(text)?.[1]?.trim();
+  return { status, openTo, reply: reply ? capitalize(reply) : undefined };
+}

@@ -88,6 +88,22 @@ export function aspectRatioValue(aspect: VideoEdit["aspect"]): number {
   }
 }
 
+/** Plain-language frame name for an aspect ratio ("Square", "Vertical"), or null when unknown. */
+export function aspectName(aspect: VideoEdit["aspect"]): string | null {
+  switch (aspect) {
+    case "16:9":
+      return "Widescreen";
+    case "9:16":
+      return "Vertical";
+    case "1:1":
+      return "Square";
+    case "4:5":
+      return "Portrait";
+    default:
+      return null;
+  }
+}
+
 /** Container format from the file extension in the video URL ("MP4"), or null. */
 export function videoFormat(url: string): string | null {
   const match = /\.([a-z0-9]{2,4})(?:[?#]|$)/i.exec(url);

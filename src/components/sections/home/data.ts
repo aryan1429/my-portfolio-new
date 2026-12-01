@@ -44,6 +44,16 @@ export function featuredTech(fallback = 3): TechProject[] {
   return flagged.length > 0 ? flagged : techProjects.slice(0, fallback);
 }
 
+/**
+ * Tech projects for the home "Selected work" reel: featured first, then the rest in display order
+ * (techProjects is already ordered working-live-first), capped at `limit`.
+ */
+export function selectedTech(limit = 6): TechProject[] {
+  const featured = techProjects.filter((p) => p.featured);
+  const rest = techProjects.filter((p) => !p.featured);
+  return [...featured, ...rest].slice(0, limit);
+}
+
 /** Featured edits; falls back to the first few when nothing is flagged. */
 export function featuredEdits(fallback = 6): VideoEdit[] {
   const flagged = videoEdits.filter((e) => e.featured);
@@ -77,3 +87,32 @@ export const counts = {
   edits: videoEdits.length,
   experience: experience.length,
 };
+
+/* -------------------------------------------------------------------------------------------------
+ * Project links. Status (Live / UI live / APK / Offline) comes from the Tech page's single helper so
+ * both pages always agree; it only reads liveUrl / liveLabel / liveNote (no new facts).
+ * -----------------------------------------------------------------------------------------------*/
+
+export { projectStatus, type ProjectStatus, type ProjectStatusKind } from "../tech/utils";
+
+/** Projects with a public link (site or APK), in data order. */
+export const liveTechProjects: TechProject[] = techProjects.filter((p) => Boolean(p.liveUrl));
+
+/** Projects without a public link, in data order. */
+export const codeOnlyTechProjects: TechProject[] = techProjects.filter((p) => !p.liveUrl);
+
+/** GitHub accepts both forms; the browser-friendly one has no `.git` suffix. */
+export function repoHref(url: string): string {
+  return url.replace(/\.git$/i, "");
+}
+
+/** Short host label for a live link: "mr-sarcastic.vercel.app", or "GitHub Releases" for APK downloads. */
+export function linkHost(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === "github.com" && parsed.pathname.includes("/releases")) return "GitHub Releases";
+    return parsed.hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}

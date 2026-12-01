@@ -77,7 +77,7 @@ export const profile: Profile = {
     "On the editing side I've made 100+ professional video edits for YouTube, social media, and creative projects — cinematic edits and motion graphics in Adobe After Effects, color grading in DaVinci Resolve — and have written scripts and created content for multiple YouTube channels.",
   ],
   location: "Hyderabad, India (IST)",
-  education: "Bachelor's Degree (AIML), Anurag University · 2022 – 2026 · GPA 8.0 / 10",
+  education: "Bachelor's Degree (AIML), Anurag University · 2022 – 2026 · GPA 8.1 / 10",
   email: EMAIL,
   avatar: "/images/profile/aryan-aligeti.jpeg",
   resume: "/resume.pdf",
@@ -139,7 +139,7 @@ export const skills: SkillGroup[] = [
   {
     side: "tech",
     title: "Cloud & DevOps",
-    items: ["Docker", "AWS (EC2, S3)", "Google Cloud (Cloud Storage, App Engine)", "Vercel", "Render", "Git & GitHub", "NPM"],
+    items: ["Docker", "AWS (EC2, S3)", "Google Cloud (Cloud Storage, App Engine)", "DigitalOcean", "Vercel", "Render", "Git & GitHub", "NPM"],
   },
   {
     side: "tech",
@@ -195,7 +195,7 @@ export const skills: SkillGroup[] = [
  * server/data/portfolioKnowledge.js)
  * -----------------------------------------------------------------------------------------------*/
 
-export const techProjects: TechProject[] = [
+const techProjectsSourceOrder: TechProject[] = [
   {
     slug: "bro-ai-study-buddy",
     title: "Bro - AI Study Buddy",
@@ -217,8 +217,8 @@ export const techProjects: TechProject[] = [
       "/images/projects/bro-study-buddy-3.png",
       "/images/projects/bro-study-buddy-4.png",
     ],
-    liveUrl: "https://brostudybuddy.live/",
-    liveLabel: "Live demo",
+    // brostudybuddy.live pointed at an AWS EC2 instance that is now stopped (checked 2026-12-01).
+    liveNote: "Live demo offline (AWS EC2 instance stopped) — code on GitHub, screenshots in the project details.",
     repoUrl: "https://github.com/aryan1429/Bro-StudyBuddy.git",
     featured: true,
   },
@@ -261,10 +261,11 @@ export const techProjects: TechProject[] = [
     ],
     role: "Frontend / UI & full-stack integration",
     image: "/images/projects/chest-xray-report-generator.png",
-    liveUrl: "https://chestxray.tech/",
-    liveLabel: "Live demo",
+    // chestxray.tech (AWS) is down; the Vercel frontend is live but its inference API (EC2) is offline.
+    liveUrl: "https://cxr-report-generator.vercel.app/",
+    liveLabel: "Live UI",
+    liveNote: "Frontend live — the AI inference server (AWS EC2) is currently offline.",
     repoUrl: "https://github.com/aryan1429/CXR-report-generator.git",
-    featured: true,
   },
   {
     slug: "gym-tracker",
@@ -305,9 +306,12 @@ export const techProjects: TechProject[] = [
       "Real-time chat with Firebase Auth (Google sign-in) and JWT authentication.",
     ],
     image: "/images/projects/mr-sarcastic.png",
-    liveUrl: "https://www.mrsarcastic.me/",
+    liveUrl: "https://mr-sarcastic.vercel.app/",
     liveLabel: "Live demo",
+    liveNote: "Backend on a free tier — the first reply can take ~30 s while it wakes up.",
+    warmUrl: "https://mr-sarcastic.onrender.com/health",
     repoUrl: "https://github.com/aryan1429/mr-sarcastic",
+    featured: true,
   },
   {
     slug: "expense-tracker",
@@ -325,6 +329,8 @@ export const techProjects: TechProject[] = [
     image: "/images/projects/expense-tracker.png",
     liveUrl: "https://expense-tracker-sigma-green.vercel.app/",
     liveLabel: "Live demo",
+    liveNote: "Backend on a free tier — the first request can take ~30-60 s while it wakes up.",
+    warmUrl: "https://expense-tracker-api-s7za.onrender.com/api/test-direct",
     repoUrl: "https://github.com/aryan1429/Expense_tracker.git",
   },
   {
@@ -344,9 +350,44 @@ export const techProjects: TechProject[] = [
     image: "/images/projects/text-mood-dj.png",
     liveUrl: "https://text-mood-dj.vercel.app/",
     liveLabel: "Live demo",
+    liveNote: "Backend on a free tier — the first request can take ~30-60 s while it wakes up.",
+    warmUrl: "https://text-mooddj.onrender.com/",
     repoUrl: "https://github.com/aryan1429/Text-MoodDJ.git",
+    featured: true,
+  },
+  {
+    // Source: private repo aryan1429/omkar-website (README + package.json), live on Vercel.
+    slug: "omkar-3d-showcase",
+    title: "Omkar — 3D Personal Showcase",
+    summary: "Interactive 3D personal site: an iridescent glass sculpture in a particle field, bento about, gallery and quote carousel.",
+    description:
+      "A dark, interactive personal website built for Omkar. The hero is a floating iridescent glass sculpture inside a particle constellation that reacts to the mouse and scroll, behind a big kinetic name. It continues with a glassmorphic bento-grid About section, a tilt-card photo gallery with a full-screen lightbox and an optional \"Orbit 3D\" view, favourites with a ticker and quote carousel, and a connect footer with copy-to-clipboard email. All personal text lives in one data file, and photos are picked up automatically from a folder by a small custom Vite plugin.",
+    categories: ["Frontend"],
+    stack: ["React 19", "Vite 6", "Three.js", "React Three Fiber", "drei", "Framer Motion", "Tailwind CSS v4"],
+    highlights: [
+      "Iridescent glass sculpture + particle constellation in Three.js (React Three Fiber), reacting to pointer and scroll.",
+      "Three.js is lazy-loaded so the first page load stays light.",
+      "Custom Vite plugin scans a photo folder at build time and exposes it as a virtual module.",
+      "Glassmorphic bento grid, tilt-card gallery with lightbox and an \"Orbit 3D\" photo view.",
+    ],
+    image: "/images/projects/omkar-showcase-1.jpg",
+    gallery: [
+      "/images/projects/omkar-showcase-1.jpg",
+      "/images/projects/omkar-showcase-2.jpg",
+      "/images/projects/omkar-showcase-3.jpg",
+    ],
+    liveUrl: "https://omkarvanam.vercel.app/",
+    liveLabel: "Live site",
+    repoPrivate: true,
+    year: "2026",
   },
 ];
+
+/** Display order: working live demos first, then offline / APK-only projects. */
+const TECH_ORDER = ["mr-sarcastic","text-mood-dj","bro-ai-study-buddy","omkar-3d-showcase","chest-xray-report-generator","expense-tracker","gym-tracker","snakebite-detection-system"];
+export const techProjects: TechProject[] = [...techProjectsSourceOrder].sort(
+  (a, b) => TECH_ORDER.indexOf(a.slug) - TECH_ORDER.indexOf(b.slug),
+);
 
 /* -------------------------------------------------------------------------------------------------
  * Video edits (ContentCreation.tsx `videos`, in source order). Category = the source filter label
@@ -357,7 +398,7 @@ export const techProjects: TechProject[] = [
  * the legacy server/database/schema.json seed data (see header), which was deliberately rejected.
  * -----------------------------------------------------------------------------------------------*/
 
-export const videoEdits: VideoEdit[] = [
+export const allVideoEdits: VideoEdit[] = [
   {
     slug: "cartoons-finale",
     title: "Cartoons Finale",
@@ -474,6 +515,16 @@ export const videoEdits: VideoEdit[] = [
     duration: "00:23",
   },
 ];
+
+/**
+ * Edits shown on the site: only clips that can actually play. Local copies in public/videos always
+ * qualify; CDN-only clips (the old DigitalOcean bucket is gone) come back automatically once
+ * NEXT_PUBLIC_VIDEO_CDN points at a host that serves them.
+ */
+const VIDEO_CDN_CONFIGURED = Boolean(process.env.NEXT_PUBLIC_VIDEO_CDN?.trim());
+export const videoEdits: VideoEdit[] = allVideoEdits.filter(
+  (edit) => VIDEO_CDN_CONFIGURED || edit.videoUrl.startsWith("/"),
+);
 
 /* -------------------------------------------------------------------------------------------------
  * Experience (resume.pdf "Work Experience"). The resume gives no job titles, only "Self-Employed" + a

@@ -11,7 +11,7 @@ import { pad2 } from "./data";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * 04 — Experience as an edit timeline: a vertical track whose playhead line is drawn by the scroll,
+ * 05 — Experience as an edit timeline: a vertical track whose playhead line is drawn by the scroll,
  * each entry a marker with its period in mono.
  */
 export default function Experience() {
@@ -63,7 +63,7 @@ export default function Experience() {
           <div className="lg:sticky lg:top-28">
             <SectionHeading
               id="experience-title"
-              index="04"
+              index="05"
               eyebrow="Experience"
               title={"On the\ntimeline"}
               description={`${pad2(experience.length)} ${experience.length === 1 ? "track" : "tracks"} on the timeline.`}

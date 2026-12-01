@@ -33,6 +33,33 @@ function RollText({ children }: { children: string }) {
   );
 }
 
+/** Mono "Résumé ↗" pill: opens the PDF in a new tab. Shown in the bar at every width. */
+function ResumeButton({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-paper/25 px-3.5 font-mono text-[11px] uppercase tracking-[0.18em] text-paper transition-colors duration-300 hover:border-accent hover:bg-accent hover:text-accent-contrast md:px-4"
+    >
+      Résumé
+      <span
+        aria-hidden="true"
+        className="inline-block transition-transform duration-300 ease-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      >
+        ↗
+      </span>
+      <span className="sr-only">(PDF, opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** Compact role line for the brand: "Full-Stack Dev · Video Editor" (abbreviations of the first two roles). */
+const shortRoles = profile.roles
+  .slice(0, 2)
+  .map((r, i) => (i === 0 ? r.replace(/\bDeveloper\b/, "Dev") : r.split(/\s*&\s*/)[0]))
+  .join(" · ");
+
 /* ─────────────────────────── Desktop links ─────────────────────────── */
 
 function DesktopLinks({ pathname }: { pathname: string | null }) {
@@ -77,7 +104,7 @@ function ActiveDesktopLinks() {
 
 /* ─────────────────────────── Live readouts ─────────────────────────── */
 
-/** Readouts are `hidden lg:flex` — keep in sync with Tailwind's `lg` breakpoint. */
+/** Readouts are `hidden lg:flex` (clock from `2xl`, so the bar never overflows at 1024-1440 px) — keep in sync. */
 const READOUTS_QUERY = "(min-width: 64rem)";
 
 /**
@@ -154,7 +181,7 @@ function Readouts() {
         </span>
       </span>
       {city && (
-        <span className="hidden items-center gap-2 xl:flex" title={profile.location}>
+        <span className="hidden items-center gap-2 2xl:flex" title={profile.location}>
           <span className="text-mute">{city}</span>
           <span ref={clockRef} className="tabular-nums text-paper/80">
             --:--:--
@@ -337,6 +364,18 @@ function MobileMenu({
             transition={{ duration: 0.5, ease: ease.out, delay: reduced ? 0 : 0.45 }}
           >
             <div className="hairline" />
+            {profile.resume && (
+              <a
+                href={profile.resume}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-paper px-5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:bg-paper/85"
+              >
+                Résumé
+                <span aria-hidden="true">↗</span>
+                <span className="sr-only">(PDF, opens in a new tab)</span>
+              </a>
+            )}
             <ul className="flex flex-wrap gap-x-5">
               {external.map((s) => {
                 const isHttp = /^https?:\/\//.test(s.href);
@@ -370,7 +409,8 @@ function ActiveMobileMenu(props: Omit<ComponentProps<typeof MobileMenu>, "pathna
 
 /**
  * Fixed top bar: monogram + name, primary links with an animated active pill (shared layoutId),
- * live REC timecode + studio clock on desktop, and a full-screen staggered menu on mobile.
+ * live REC timecode (+ studio clock on wide screens), an always-visible "Résumé ↗" pill, and a
+ * full-screen staggered menu on mobile.
  * Hides while scrolling down, returns on scroll up.
  */
 export default function Nav() {
@@ -447,10 +487,11 @@ export default function Nav() {
               <span className="absolute inset-0 origin-bottom scale-y-0 bg-accent transition-transform duration-500 ease-expo group-hover:scale-y-100" />
               <span className="relative transition-colors duration-300 group-hover:text-accent-contrast">AA</span>
             </span>
-            <span className="hidden flex-col leading-none sm:flex">
-              <span className="text-[13px] font-semibold tracking-tight">{profile.name}</span>
-              <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-mute">
-                {profile.roles.slice(0, 2).join(" / ")}
+            {/* Name hides at md (links need the room) and returns at lg; the role line only where it fits. */}
+            <span className="hidden flex-col leading-none sm:flex md:hidden lg:flex">
+              <span className="whitespace-nowrap text-[13px] font-semibold tracking-tight">{profile.name}</span>
+              <span className="mt-1 hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em] text-mute sm:block md:hidden xl:block">
+                {shortRoles}
               </span>
             </span>
           </TransitionLink>
@@ -461,7 +502,10 @@ export default function Nav() {
             </Suspense>
           </div>
 
-          <Readouts />
+          <div className="ml-auto flex items-center gap-3 md:ml-0 md:gap-5">
+            <Readouts />
+            {profile.resume && <ResumeButton href={profile.resume} />}
+          </div>
 
           <button
             ref={toggle}

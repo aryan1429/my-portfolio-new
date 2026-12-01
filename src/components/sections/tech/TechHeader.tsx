@@ -1,9 +1,12 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { motion } from "framer-motion";
+import { ArrowDown } from "lucide-react";
 import { HudFrame, KineticText, Reveal, ScrambleText, Timecode } from "@/components/motion";
 import { profile, techCategories, techProjects } from "@/data/portfolio";
 import { ease, usePrefersReducedMotion } from "@/lib/motion";
+import { scrollTo } from "@/lib/scroll";
 import { useIntroReady } from "@/lib/transition";
 import { pad2, stackFrequency, uniqueStack } from "./utils";
 
@@ -19,6 +22,14 @@ const COUNTS = [
 /** The engineering paragraph of the bio (falls back to the first one). */
 const INTRO = profile.bio.find((p) => /engineering/i.test(p)) ?? profile.bio[0];
 
+/** Smooth-scroll to the grid without touching the URL hash (the hash drives the project dialog). */
+function jumpToProjects(e: MouseEvent<HTMLAnchorElement>) {
+  const target = document.getElementById("projects");
+  if (!target) return;
+  e.preventDefault();
+  scrollTo(target, { offset: -80 });
+}
+
 /**
  * /tech hero: route index, two-line kinetic title, live counts, an intro from the bio and a HUD
  * "stack frequency" readout computed from the projects. Transparent so the TechGridScene shows through.
@@ -29,7 +40,7 @@ export default function TechHeader() {
   const show = ready || reduced;
 
   return (
-    <header className="container-x relative flex min-h-[92svh] flex-col justify-end pb-14 pt-[calc(var(--nav-height)+3.5rem)] md:pb-20">
+    <header className="container-x relative flex min-h-[72svh] flex-col justify-end pb-12 pt-[calc(var(--nav-height)+3.5rem)] md:pb-16">
       {/* Top metadata row */}
       <Reveal y={10} blur={0} duration={0.7} className="flex items-center justify-between gap-4">
         <p className="eyebrow flex items-center gap-3">
@@ -70,6 +81,17 @@ export default function TechHeader() {
               <p className="legible max-w-xl text-base leading-relaxed text-paper/85 md:text-lg">{INTRO}</p>
             </Reveal>
           ) : null}
+          <Reveal delay={0.25} blur={0}>
+            <a
+              href="#projects"
+              onClick={jumpToProjects}
+              className="group inline-flex items-center gap-2.5 rounded-full bg-paper px-5 py-3 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-tech hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tech-2"
+            >
+              Jump to projects
+              <span className="font-mono text-[11px] font-normal tabular-nums opacity-60">{pad2(techProjects.length)}</span>
+              <ArrowDown aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+            </a>
+          </Reveal>
           {profile.location || profile.education ? (
             <Reveal delay={0.3} blur={0}>
               <dl className="legible grid max-w-xl gap-3 border-t border-line pt-5 font-mono text-[11px] uppercase tracking-[0.16em]">
@@ -139,18 +161,6 @@ export default function TechHeader() {
         </motion.aside>
       </div>
 
-      {/* Scroll cue */}
-      <div aria-hidden="true" className="mt-12 flex items-center gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-mute md:mt-16">
-        <span className="relative h-8 w-px overflow-hidden bg-line">
-          <motion.span
-            className="absolute inset-x-0 top-0 h-1/2 bg-tech-2"
-            initial={false}
-            animate={reduced ? undefined : { y: ["-100%", "200%"] }}
-            transition={{ duration: 1.8, ease: ease.inOut, repeat: Infinity, repeatDelay: 0.2 }}
-          />
-        </span>
-        <span>Scroll · 01 Projects</span>
-      </div>
     </header>
   );
 }

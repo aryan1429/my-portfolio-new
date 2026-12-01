@@ -93,7 +93,14 @@ export default function EditsStudio() {
   );
 
   return (
-    <section aria-labelledby="edits-reel-title" className="relative pt-16 pb-24 md:pt-24 md:pb-36">
+    <section aria-labelledby="edits-reel-title" className="relative isolate pt-16 pb-24 md:pt-24 md:pb-36">
+      {/* Clean ink surface for the reel: the studio scene's floating thumbnails / filmstrip read as duplicate
+          cards behind the grid. Feathered top and bottom (inside the section, so it never paints over the
+          hero or CTA) — those keep the 3D look. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent,var(--color-ink)_6rem,var(--color-ink)_calc(100%_-_6rem),transparent)]"
+      />
       <div className="container-x">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <SectionHeading
@@ -102,12 +109,15 @@ export default function EditsStudio() {
             eyebrow="The reel"
             title={"Every frame,\non the timeline."}
             side="edits"
-            description="Scrub the sequence or pick a frame — each clip opens in the viewer. Hover a frame for a live preview."
+            description="Click a frame to watch it in the viewer — ← / → steps through the reel. Hover for a muted live preview, or scrub the sequence."
           />
           <CategoryFilter value={filter} onChange={setFilter} className="self-start md:self-end" />
         </div>
 
-        <div ref={timelineRef} className="sticky top-[calc(var(--nav-height)+0.5rem)] z-20 mt-10 md:mt-14">
+        <div
+          ref={timelineRef}
+          className="sticky top-[calc(var(--nav-height)+0.5rem)] z-20 mt-10 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-5 after:bg-linear-to-b after:from-ink after:to-transparent after:content-[''] md:mt-14"
+        >
           <EditsTimeline all={videoEdits} visible={visible} gridRef={gridRef} onSelect={selectFromTimeline} />
         </div>
 
