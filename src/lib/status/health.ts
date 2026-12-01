@@ -52,6 +52,14 @@ function failure(result: ProbeResult): string {
  * `declaredPartial` is carried through as a separate, declared flag — it never changes the measured state.
  * Returns null when the project was not probed (no public service).
  */
+/**
+ * A sleeping free-tier backend (Render) answers 503 while it boots, or not at all before the probe
+ * timeout. Both mean "cold-starting", not "down".
+ */
+function isColdStart(warm: ProbeResult): boolean {
+  return warm.error === "timeout" || warm.statusCode === 503;
+}
+
 export function projectHealth(project: TechProject, results: readonly ProbeResult[]): ProjectHealth | null {
   const live = results.find((r) => r.slug === project.slug && r.kind === "live");
   if (!live) return null;
@@ -59,7 +67,7 @@ export function projectHealth(project: TechProject, results: readonly ProbeResul
   const base = {
     slug: project.slug,
     latencyMs: live.latencyMs,
-    backend: !warm ? null : backendAwake(warm) ? ("awake" as const) : warm.error === "timeout" ? ("cold" as const) : ("failing" as const),
+    backend: !warm ? null : backendAwake(warm) ? ("awake" as const) : isColdStart(warm) ? ("cold" as const) : ("failing" as const),
     backendLatencyMs: warm && backendAwake(warm) ? warm.latencyMs : null,
     declaredPartial: Boolean(project.declaredPartial),
     checkedAt: live.checkedAt,
@@ -69,7 +77,7 @@ export function projectHealth(project: TechProject, results: readonly ProbeResul
     return { ...base, state: "down", reason: `Public build ${failure(live)}`, short: "Build unreachable" };
   }
   if (warm && !backendAwake(warm)) {
-    const cold = warm.error === "timeout";
+    const cold = isColdStart(warm);
     return {
       ...base,
       state: "degraded",
