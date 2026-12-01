@@ -12,6 +12,7 @@ set of reusable motion primitives.
 | `/tech` | Filterable project gallery; each project opens a modal (`/tech#<slug>` deep link) |
 | `/edits` | NLE-style timeline + reel grid; each edit opens a video viewer (`/edits#<slug>` deep link) |
 | `/contact` | Intent lanes, mail composer (opens the visitor's mail client), socials, live studio clock |
+| `/api/status` | JSON reachability of every live web build + free-tier backend (`src/lib/status`; APK downloads on GitHub Releases are listed as artifacts, not probed), cached 60 s; powers the `/tech` System status panel and the live status chips on cards / Ship log (not built in the static export) |
 
 ## Stack
 
@@ -33,13 +34,14 @@ npm run dev        # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server (Turbopack) |
-| `npm run build` | Production build (every route is prerendered as static content) |
+| `npm run build` | Production build (every page is prerendered as static content; `/api/status` runs on demand) |
 | `npm run start` | Serve the production build (`npm run start -- -p 3123` for another port) |
 | `npm run lint` | ESLint (`eslint-config-next`) |
 | `npx tsc --noEmit -p .` | Type-check |
 
 > `AGENTS.md` is written by `next dev`: Next 16 differs from older versions, so check `node_modules/next/dist/docs/`
 > before using an API you are unsure of. `docs/BUILD_SPEC.md` is the original build spec (tokens, module contracts).
+> `docs/PORTFOLIO_ENGINEERING_STANDARD.md` is the cross-project standard (tokens, motion, a11y, backend patterns, checklist, git playbook).
 
 ## Environment variables
 
