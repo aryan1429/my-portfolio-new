@@ -4,6 +4,7 @@ import { Reveal, SectionHeading } from "@/components/motion";
 import type { TechProject } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { codeOnlyTechProjects, linkHost, liveTechProjects, pad2, projectStatus } from "./data";
+import LiveStatusChip, { LiveReason } from "@/components/status/LiveStatusChip";
 import { CodeLink, LiveLink, StatusChip } from "./ProjectLinks";
 
 const LIVE = liveTechProjects;
@@ -29,9 +30,9 @@ function ShipRow({ project, index }: { project: TechProject; index: number }) {
         className="absolute inset-y-0 left-0 w-px origin-top scale-y-0 bg-linear-to-b from-tech to-tech-2 transition-transform duration-500 ease-expo group-hover/row:scale-y-100 group-focus-within/row:scale-y-100"
       />
 
+      {/* Index only: the header already states the total ("07 public builds"). */}
       <span className="font-mono text-[11px] tracking-[0.2em] text-tech tabular-nums lg:self-start lg:pt-1.5">
         {pad2(index + 1)}
-        <span className="text-paper/30">/{pad2(LIVE.length)}</span>
       </span>
 
       <div className="min-w-0">
@@ -39,20 +40,22 @@ function ShipRow({ project, index }: { project: TechProject; index: number }) {
           <h3 className="font-display text-xl leading-tight font-bold tracking-tight text-paper md:text-2xl">
             {project.title}
           </h3>
-          <StatusChip status={status} />
+          {/* Declared status + measured latency in one chip ("● LIVE · 80 ms"). */}
+          <LiveStatusChip project={project} />
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75 md:text-[0.95rem]">{project.summary}</p>
         {project.liveNote && (
           <p
             className={cn(
               "mt-2.5 flex items-start gap-2 font-mono text-[11px] leading-relaxed",
-              status.kind === "partial" ? "text-edit-2/90" : "text-paper/55",
+              status.kind === "partial" ? "text-status-warn/90" : "text-paper/55",
             )}
           >
             <span aria-hidden="true" className="mt-[0.45em] inline-block size-1 shrink-0 rounded-full bg-current" />
             {project.liveNote}
           </p>
         )}
+        <LiveReason project={project} className="mt-1.5" />
       </div>
 
       {stack.length > 0 && (
@@ -101,10 +104,10 @@ export default function LiveProjects() {
             side="tech"
             eyebrow="Live projects"
             title="Ship log"
-            description="Every project with a public build — one click away. Status chips are honest: fully live, UI-only, or an Android APK."
+            description="Every project with a public build — one click away. Each chip states what is declared (fully live, UI-only, or an Android APK); for running services its colour and latency come from a live server-side check."
           />
           <Reveal y={10} blur={0} className="shrink-0">
-            <ul className="flex flex-wrap gap-2" aria-label="Status legend">
+            <ul className="flex flex-wrap gap-2 lg:justify-end" aria-label="Status legend">
               <li>
                 <StatusChip status={{ kind: "live", label: "Live" }} />
               </li>
@@ -115,6 +118,9 @@ export default function LiveProjects() {
                 <StatusChip status={{ kind: "apk", label: "APK" }} />
               </li>
             </ul>
+            <p className="mt-2.5 max-w-xs font-mono text-[10.5px] leading-relaxed text-paper/55 lg:text-right">
+              Label = declared. Colour + latency = measured: green ok, amber slow or cold, red down.
+            </p>
           </Reveal>
         </div>
 

@@ -62,7 +62,7 @@ export interface ProjectStatus {
  * One source of truth for the status chip:
  * - no `liveUrl` → OFFLINE
  * - `liveLabel` mentions APK → APK (download)
- * - `liveUrl` but `liveNote` says something is offline → UI LIVE (partial)
+ * - `liveUrl` + `declaredPartial` data flag → UI LIVE (partial; never inferred from `liveNote` copy)
  * - otherwise → LIVE
  */
 export function projectStatus(project: TechProject): ProjectStatus {
@@ -72,7 +72,7 @@ export function projectStatus(project: TechProject): ProjectStatus {
   if (/\bapk\b/i.test(project.liveLabel ?? "")) {
     return { kind: "apk", label: "APK", description: "Android app — APK download available" };
   }
-  if (/offline/i.test(project.liveNote ?? "")) {
+  if (project.declaredPartial) {
     return { kind: "partial", label: "UI live", description: "Partially live — frontend up, part of the backend offline" };
   }
   return { kind: "live", label: "Live", description: "Live and reachable" };

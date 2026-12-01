@@ -90,7 +90,7 @@ export const counts = {
 
 /* -------------------------------------------------------------------------------------------------
  * Project links. Status (Live / UI live / APK / Offline) comes from the Tech page's single helper so
- * both pages always agree; it only reads liveUrl / liveLabel / liveNote (no new facts).
+ * both pages always agree; it only reads liveUrl / liveLabel / declaredPartial (no new facts).
  * -----------------------------------------------------------------------------------------------*/
 
 export { projectStatus, type ProjectStatus, type ProjectStatusKind } from "../tech/utils";

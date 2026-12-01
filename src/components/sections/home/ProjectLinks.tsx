@@ -5,36 +5,30 @@ import { ArrowUpRight, Lock } from "lucide-react";
 import type { TechProject } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { warmBackend } from "@/components/sections/tech/BackendWarmup";
-import { projectStatus, repoHref, type ProjectStatus, type ProjectStatusKind } from "./data";
+import { DECLARED_TONE } from "@/components/status/tone";
+import { projectStatus, repoHref, type ProjectStatus } from "./data";
 
 /**
  * Small building blocks for project links on the home page: an honest status chip, a direct external
  * "Open" link (re-wakes a free-tier backend on hover / focus) and a "Code" link.
  */
 
-const CHIP: Record<ProjectStatusKind, { box: string; dot: string }> = {
-  live: { box: "border-emerald-400/35 bg-emerald-400/10 text-emerald-300", dot: "bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153)]" },
-  partial: { box: "border-edit-2/35 bg-edit-2/10 text-edit-2", dot: "bg-edit-2" },
-  apk: { box: "border-tech-2/35 bg-tech-2/10 text-tech-2", dot: "bg-tech-2" },
-  offline: { box: "border-line bg-paper/[0.04] text-paper/60", dot: "bg-paper/40" },
-};
-
 type ChipStatus = Pick<ProjectStatus, "kind" | "label"> & { description?: string };
 
 export function StatusChip({ status, className }: { status: ChipStatus; className?: string }) {
-  const tone = CHIP[status.kind];
+  const tone = DECLARED_TONE[status.kind];
   return (
     <span
       title={status.description}
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] leading-none font-medium tracking-[0.16em] whitespace-nowrap uppercase",
-        tone.box,
+        tone.chip,
         className,
       )}
     >
       <span aria-hidden="true" className="relative inline-flex size-1.5">
         {status.kind === "live" && (
-          <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/70 motion-reduce:hidden" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-status-ok/70 motion-reduce:hidden" />
         )}
         <span className={cn("relative inline-block size-1.5 rounded-full", tone.dot)} />
       </span>

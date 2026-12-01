@@ -7,7 +7,7 @@ import { HudFrame, TiltCard } from "@/components/motion";
 import type { TechProject } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { warmBackend } from "./BackendWarmup";
-import StatusChip from "./StatusChip";
+import LiveStatusChip, { LiveReason } from "@/components/status/LiveStatusChip";
 import { isHttpUrl, pad2, projectImages } from "./utils";
 
 const MAX_CHIPS = 5;
@@ -185,7 +185,7 @@ export interface ProjectCardProps {
 }
 
 /**
- * Grid card: media with scan-lines + sweep on hover, HUD brackets, status chip, "01/08" index,
+ * Grid card: media with scan-lines + sweep on hover, HUD brackets with the "01/08" index, live status chip,
  * category tags, title, summary, honest live note, stack chips and direct Live / Code links.
  * The title button's ::after stretches over the whole card, so the card is one accessible
  * "open project" target; the Live / Code links sit above it and open in a new tab.
@@ -231,7 +231,7 @@ export default function ProjectCard({ project, index, total, onOpen, buttonRef, 
           <HudFrame
             size={12}
             inset={10}
-            label={project.year ? `${pad2(index)} · ${project.year}` : `PRJ_${pad2(index)}`}
+            label={`PRJ_${pad2(index)}/${pad2(total)}${project.year ? ` · ${project.year}` : ""}`}
             className="opacity-60 transition-opacity duration-500 group-hover:opacity-100"
           />
 
@@ -245,12 +245,8 @@ export default function ProjectCard({ project, index, total, onOpen, buttonRef, 
         {/* Body */}
         <div className={cn("flex flex-1 flex-col gap-4 p-5 md:p-6", wide && "lg:gap-5 lg:p-8 xl:p-9")}>
           <div className="flex items-start justify-between gap-3">
-            <div className="flex shrink-0 items-center gap-2.5">
-              <StatusChip project={project} />
-              <p className="font-mono text-[11px] tabular-nums tracking-[0.14em] text-mute">
-                <span className="text-tech-2">{pad2(index)}</span>/{pad2(total)}
-              </p>
-            </div>
+            {/* One chip: declared status + measured latency. The "01/08" index lives on the media HUD. */}
+            <LiveStatusChip project={project} />
             <ul className="flex flex-wrap justify-end gap-1.5" aria-label="Categories">
               {project.categories.map((c) => (
                 <li
@@ -299,6 +295,7 @@ export default function ProjectCard({ project, index, total, onOpen, buttonRef, 
               <span className="line-clamp-2">{project.liveNote}</span>
             </p>
           ) : null}
+          <LiveReason project={project} className="-mt-2 text-[10.5px]" />
 
           <ul className="mt-auto flex flex-wrap gap-1.5 pt-1" aria-label="Stack">
             {chips.map((s) => (
