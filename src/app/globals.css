@@ -19,6 +19,12 @@
   --color-edit: #ff2e4d;
   --color-edit-2: #ffb020;
 
+  /* State tokens (live status, health, alerts). ok / warn / down pass WCAG AA as text on ink + ink-2; idle is for dots only. */
+  --color-status-ok: #34d399;
+  --color-status-warn: #fbbf24;
+  --color-status-down: #ff5a6e;
+  --color-status-idle: #5d5d6a;
+
   --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
 

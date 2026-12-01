@@ -265,6 +265,8 @@ const techProjectsSourceOrder: TechProject[] = [
     liveUrl: "https://cxr-report-generator.vercel.app/",
     liveLabel: "Live UI",
     liveNote: "Frontend live — the AI inference server (AWS EC2) is currently offline.",
+    // The EC2 inference server has no public endpoint to probe, so the partial state is declared.
+    declaredPartial: true,
     repoUrl: "https://github.com/aryan1429/CXR-report-generator.git",
   },
   {

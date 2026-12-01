@@ -59,6 +59,12 @@ export interface TechProject {
   liveNote?: string;
   /** Free-tier backend (Render) pinged when /tech loads so the live demo is awake when clicked. */
   warmUrl?: string;
+  /**
+   * Declared (not measured) limitation: the public build is up but part of the system behind it is
+   * offline and has no public endpoint to probe (e.g. a stopped inference server). Drives the
+   * "UI live" chip and a muted "Partial · declared" badge. Never inferred from `liveNote` copy.
+   */
+  declaredPartial?: boolean;
   repoUrl?: string;
   /** Private source — show "Private repo" instead of a code link. */
   repoPrivate?: boolean;
